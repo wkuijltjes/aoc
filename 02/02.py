@@ -5,10 +5,6 @@ with open("02.txt", "r") as file:
 
 
 # Assignment 1
-def levels_are_close_enough(level1: int, level2: int):
-    return 1 <= abs(level1 - level2) <= 3
-
-
 def report_levels_are_close_enough(report: list[int]) -> bool:
     distance = [abs(report[i] - report[i + 1]) for i in range(len(report) - 1)]
     if max(distance) > 3 or min(distance) < 1:
@@ -43,7 +39,7 @@ def check_number_of_safe_reports(
                 continue
             if not problem_dampener_allows_report(report):
                 continue
-        # print(report)
+        print(report)
         number_of_safe_reports += 1
     print(
         "The number of safe reports is",
