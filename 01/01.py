@@ -1,5 +1,5 @@
-# Initialize the two lists based on the input text file from https://adventofcode.com/2024/day/1
-with open("0112.txt", "r") as file:
+# Initialize the two lists based on the input text file from https://adventofcode.com/2024/day/1/input
+with open("01.txt", "r") as file:
     array = [[int(x) for x in line.split()] for line in file]
     data = file.read()
 
