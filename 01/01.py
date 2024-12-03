@@ -24,7 +24,7 @@ def find_sorted_distance_between_two_lists(
         copy_list_a.pop(copy_list_a.index(min(copy_list_a)))
         copy_list_b.pop(copy_list_b.index(min(copy_list_b)))
 
-    print("Total distance between the sorted lists:", sum(dist_list))
+    print("The total distance between the sorted lists is", sum(dist_list))
     return dist_list
 
 
@@ -53,7 +53,7 @@ def similarity_score(list_a: list[int], list_b: list[int]) -> int:
         #     print(list_a[i], "appears", similarity_list[i], "times in list_b")
         sim_score += list_a[i] * similarity_list[i]
 
-    print("The similarity score between the two lists:", sim_score)
+    print("The similarity score between the two lists is", sim_score)
     return sim_score
 
 
