@@ -52,44 +52,49 @@ def middle_page_sum(updates: list[list[int]], correct: bool) -> int:
 
 
 correct_updates = get_correct_updates(update_array, order_array)
-correct_result = middle_page_sum(correct_updates, True)
+correct_result = middle_page_sum(correct_updates, correct=True)
 
 
 # Assignment 2
-def get_order_dict(order_array: list[list[int]]) -> list[list[int]]:
-    dict = {}
-    for order in order_array:
-        if order[0] not in dict.keys():
-            dict.update({order[0]: [order[1]]})
-            continue
-        dict[order[0]].append(order[1])
-    return dict
-
-
-def order_updates(
-    update_array: list[list[int]], order_dict: dict[int, list[int]]
+def get_ordered_updates(
+    update_array: list[list[int]], order_array: list[list[int]]
 ) -> list[list[int]]:
+    order_dict = get_order_dict(order_array)
+
     ordered_updates = []
     for update in update_array:
-        n = len(update)
-        ordered_update = [0 for i in range(n)]
-        for page in update:
-            # print(page, order_dict[page])
-            page_swaps = []
-            for check_page in update:
-                if check_page not in order_dict[page]:
-                    continue
-                page_swaps.append(check_page)
-            ordered_update[n - (len(page_swaps) + 1)] = page
-            # print(page, len(page_swaps), page_swaps)
-        # print(update, "ordered into", ordered_update)
-        ordered_updates.append(ordered_update)
+        ordered_updates.append(order_update(update, order_dict))
     return ordered_updates
+
+
+def get_order_dict(order_array: list[list[int]]) -> list[list[int]]:
+    order_dict = {}
+    for order in order_array:
+        if order[0] not in order_dict.keys():
+            order_dict.update({order[0]: [order[1]]})
+            continue
+        order_dict[order[0]].append(order[1])
+    return order_dict
+
+
+def order_update(update: list[int], order_dict: dict[int, list[int]]) -> list[int]:
+    n = len(update)
+    ordered_update = [0 for i in range(n)]
+    for page in update:
+        # print(page, order_dict[page])
+        page_swaps = []
+        for check_page in update:
+            if check_page not in order_dict[page]:
+                continue
+            page_swaps.append(check_page)
+        ordered_update[n - (len(page_swaps) + 1)] = page
+        # print(page, len(page_swaps), page_swaps)
+    # print(update, "ordered into", ordered_update)
+    return ordered_update
 
 
 unordered_incorrect_updates = [
     update for update in update_array if update not in correct_updates
 ]
-order_dict = get_order_dict(order_array)
-incorrect_updates = order_updates(unordered_incorrect_updates, order_dict)
-incorrect_result = middle_page_sum(incorrect_updates, False)
+incorrect_updates = get_ordered_updates(unordered_incorrect_updates, order_array)
+incorrect_result = middle_page_sum(incorrect_updates, correct=False)
