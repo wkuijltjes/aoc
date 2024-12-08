@@ -1,10 +1,9 @@
-# Initialize the input text file from https://adventofcode.com/2024/day/6/input
+# Initialize the input text file from https://adventofcode.com/2024/day/8/input
 with open("08.txt", "r") as file:
     antenna_map = [[str(x) for x in line.replace("\n", "")] for line in file]
 
+
 # Assignment 1
-
-
 def find_frequency_positions(
     antenna_map: list[list[str]],
 ) -> list[list[tuple[int, int]]]:
