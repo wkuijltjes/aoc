@@ -3,8 +3,6 @@ with open("01.txt", "r") as file:
     array = [line.replace("\n", "") for line in file]
     data = file.read()
 
-n = len(array)
-
 # Assignment 1
 dial_ends_at_0: int = 0
 dial_goes_through_0: int = 0
