@@ -1,3 +1,7 @@
+"""
+I apologise deeply for the below code but I actually wrote it on an IDE on my phone.
+"""
+
 from input01 import input
 
 data = [int(line) for line in input.splitlines()]
