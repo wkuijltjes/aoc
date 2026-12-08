@@ -73,3 +73,29 @@ def calculate_beam_splits(data: list[str]) -> int:
 
 
 print("Times the tachyon beam is split (classical):", calculate_beam_splits(data))
+
+
+# Assignment 2
+
+
+def calculate_timelines(data: list[str], number_of_timelines: int = 0, location: complex | None = None) -> int:
+    # print(location, number_of_timelines)
+    if location is None:
+        for i, char in enumerate(data[0]):
+            if not is_beam_origin(char):
+                continue
+            number_of_timelines = calculate_timelines(data, number_of_timelines, location=down(complex(i, 0)))
+            break
+    else:
+        if location.imag >= len(data):
+            number_of_timelines += 1
+            return number_of_timelines
+        if is_a_split(data, location):
+            number_of_timelines = calculate_timelines(data, number_of_timelines, location=left(location))
+            number_of_timelines = calculate_timelines(data, number_of_timelines, location=right(location))
+        else:
+            number_of_timelines = calculate_timelines(data, number_of_timelines, location=down(location))
+    return number_of_timelines
+
+
+print("Number of possible timelines (quantum):", calculate_timelines(data))
