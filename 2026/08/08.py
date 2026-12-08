@@ -37,29 +37,32 @@ def read_parameters(data_input: str, security_protocol: bool) -> Parameters:
 def get_password(data_input: str, security_protocol: bool = False) -> str:
     params = read_parameters(data_input, security_protocol)
 
-    required_input_length = params.password_start + params.password_length
-    password_start_index = params.password_start - 1
-    password_end_index = password_start_index + params.password_length
+    password_start_position = params.password_start
+    password_end_position = password_start_position + params.password_length
 
-    step_no = 1
-    algorithm_input = params.seed
-    while len(algorithm_input) < required_input_length:
-        algorithm_input = algorithm(algorithm_input, step_no, security_protocol)
-        step_no += 1
+    letter_per_position: dict[int, str] = {}
+    for position, seed_letter in enumerate(params.seed, start=1):
+        letter_per_position[position] = seed_letter
 
-    return algorithm_input[password_start_index:password_end_index]
+    n = 0
+    string_length = len(params.seed)
+    while string_length <= password_end_position:
+        n += 1
+        for lookup_position in range(n, 2 * n):
+            new_position = string_length + 2 * n - lookup_position
+            letter_per_position[new_position] = letter_per_position[lookup_position]
 
+        letter_per_position.pop(n)
+        string_length += n
 
-def algorithm(algorithm_input: str, step_no: int, security_protocol: bool) -> str:
-    index = step_no - 1
-    reversed_new_letters = algorithm_input[index : index + step_no]
-    new_letters = reversed_new_letters[::-1]
-    algorithm_input = algorithm_input + new_letters
-    if security_protocol:
-        secure_factor = int(SECURITY_EXTENSION / 10 ** (SECURITY_FACTOR - 3))
-        if step_no % secure_factor == 0:
-            print(f"{step_no}/{SECURITY_EXTENSION}")
-    return algorithm_input
+        if security_protocol and n % 10**4 == 0:
+            print(f"Step {n}: {f'{string_length:E}'}/{f'{SECURITY_EXTENSION:E}'}")
+
+    password: str = ""
+    for password_position in range(password_start_position, password_end_position):
+        password += letter_per_position[password_position]
+
+    return password
 
 
 test_password = get_password(test_input)
@@ -69,6 +72,7 @@ real_password = get_password(input)
 check_real_password = "hnnrsmtrnbhrpsmh"
 assert real_password == check_real_password, f"Real password should be {check_real_password}, found {real_password}"
 print("The pass password word is", real_password)
+
 
 # ----------------------------------------
 
