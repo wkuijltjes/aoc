@@ -1,0 +1,3 @@
+input = """Seed: ntrhmspb
+Password start: 1383
+Password length: 16"""
