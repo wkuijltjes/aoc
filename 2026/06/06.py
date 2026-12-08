@@ -29,10 +29,14 @@ def build_graph(data: str) -> Graph:
 
     # import webbrowser
     # from pathlib import Path
+    # from time import sleep
+
     # from ipysigma import Sigma
+
     # sigma_path = Path(__file__).parent / "graph.html"
-    # Sigma(graph, height=600).to_html(sigma_path)
+    # Sigma(graph, raw_height="100vh", start_layout=True).to_html(sigma_path)
     # webbrowser.open(sigma_path.as_uri())
+    # sleep(1)
     return graph
 
 
