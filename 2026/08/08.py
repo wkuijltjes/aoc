@@ -64,12 +64,17 @@ def algorithm(algorithm_input: str, step_no: int, security_protocol: bool) -> st
 
 test_password = get_password(test_input)
 check_test_password = "dceacbed"
-assert test_password == check_test_password, f"Password should be {check_test_password}, found {test_password}"
-print("The pass password word is", get_password(input))
+assert test_password == check_test_password, f"Test password should be {check_test_password}, found {test_password}"
+real_password = get_password(input)
+check_real_password = "hnnrsmtrnbhrpsmh"
+assert real_password == check_real_password, f"Real password should be {check_real_password}, found {real_password}"
+print("The pass password word is", real_password)
 
 # ----------------------------------------
 
 test_password = get_password(test_input, security_protocol=True)
 check_test_password = "edebcaac"
-assert test_password == check_test_password, f"Secure password should be {check_test_password}, found {test_password}"
+assert test_password == check_test_password, (
+    f"Secure test password should be {check_test_password}, found {test_password}"
+)
 print("The extra secure pass password word is", get_password(input, security_protocol=True))
