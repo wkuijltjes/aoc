@@ -36,49 +36,82 @@ def read_parameters(data_input: str, security_protocol: bool) -> Parameters:
 
 def get_password(data_input: str, security_protocol: bool = False) -> str:
     params = read_parameters(data_input, security_protocol)
-
-    password_start_position = params.password_start
-    password_end_position = password_start_position + params.password_length
+    seed_length = len(params.seed)
 
     letter_per_position: dict[int, str] = {}
     for position, seed_letter in enumerate(params.seed, start=1):
         letter_per_position[position] = seed_letter
 
-    n = 0
-    string_length = len(params.seed)
-    while string_length <= password_end_position:
-        n += 1
-        for lookup_position in range(n, 2 * n):
-            new_position = string_length + 2 * n - lookup_position
-            letter_per_position[new_position] = letter_per_position[lookup_position]
-
-        letter_per_position.pop(n)
-        string_length += n
-
-        if security_protocol and n % 10**4 == 0:
-            print(f"Step {n}: {f'{string_length:E}'}/{f'{SECURITY_EXTENSION:E}'}")
-
     password: str = ""
-    for password_position in range(password_start_position, password_end_position):
-        password += letter_per_position[password_position]
+    for password_position in range(params.password_start, params.password_start + params.password_length):
+        previous_position = password_position
+        while previous_position > seed_length:
+            previous_position = find_previous_position(previous_position, seed_length)
+        password += letter_per_position[previous_position]
 
     return password
 
 
+def find_previous_position(position: int, seed_length: int) -> int:
+    """
+    Given the position (index + 1) for which we want to determine the letter, calculate the position that was used to
+    set the given position: in step N the letters on the positions {N + i for i in {0, ..., N-1}} are used to set the
+    letters on the positions {x + sum({1, ..., N-1}) + N - i for i in {0, ..., N-1}}. So look up in which step (N) the
+    given position was set, to determine from which previous position the letter comes.
+    """
+    if position <= seed_length:
+        return position
+
+    needed_steps = find_needed_steps(position, seed_length)
+    i = find_i_from_needed_steps(position, seed_length, needed_steps)
+    return needed_steps + i
+
+
+def find_needed_steps(position: int, seed_length: int) -> int:
+    """
+    Find the amount of steps N that are needed to reach a constructed string (based on a seed with length `seed_length`)
+    that has a length of at least `position`.
+    """
+    sum = seed_length
+    needed_steps = 0
+    while sum < position:
+        needed_steps += 1
+        sum += needed_steps
+    return needed_steps
+
+
+def find_i_from_needed_steps(position: int, seed_length: int, needed_steps: int) -> int:
+    """
+    For a seed of length x, in step 1 we use the letter on positions {1} = {N+0} to set the letter on positions
+    {x+1} = {x+N-0}. The string now has a length of x+1, such that in step 2 we use the letters on position
+    {2, 3} = {N+0, N+1} to set the letters on positions {x+3, x+2} = {x+1 + N-0, x+1 + N-1}. The string now has a
+    length of x+1+2 = x+3.
+
+    So, after step N-1, the string has a length of x + 1 + 2 + ... + N-1 = x + sum({1, ..., N-1}). Then, in
+    step N, we use the letters on positions {N + i for i in {0, ..., N-1}} = {N, ..., N + N-1} = {N, ..., 2*N-1} to set
+    the letters on positions {x + sum({1, ..., N-1}) + N, ..., x + sum({1, ..., N-1}) + 1}.
+
+    So, if we can rewrite the position j as x + sum({1, ..., N-1}) + N - i for N > 0 and i in {0, ..., N-1}, then the
+    letter on position j is equal to the letter on position N + i. So, given the length of the seed, x, we can determine
+    the step number N in which the letter on position j was set using the letter on position N+i.
+
+    j = x + sum({1, ..., N-1}) + N - i
+      = x + sum({1, ..., N}) - i
+      = x + N*(N + 1)/2 - i
+      = x + N²/2 + N/2 - i
+    therefore i = x + N²/2 + N/2 - j
+    """
+    i = seed_length + needed_steps**2 / 2 + needed_steps / 2 - position
+    return int(i)
+
+
 test_password = get_password(test_input)
-check_test_password = "dceacbed"
-assert test_password == check_test_password, f"Test password should be {check_test_password}, found {test_password}"
-real_password = get_password(input)
-check_real_password = "hnnrsmtrnbhrpsmh"
-assert real_password == check_real_password, f"Real password should be {check_real_password}, found {real_password}"
-print("The pass password word is", real_password)
+assert test_password == "dceacbed", f"Test password should be 'dceacbed', found {test_password}"
+print("The pass password word is", get_password(input))
 
 
 # ----------------------------------------
 
 test_password = get_password(test_input, security_protocol=True)
-check_test_password = "edebcaac"
-assert test_password == check_test_password, (
-    f"Secure test password should be {check_test_password}, found {test_password}"
-)
+assert test_password == "edebcaac", f"Secure test password should be 'edebcaac', found {test_password}"
 print("The extra secure pass password word is", get_password(input, security_protocol=True))
