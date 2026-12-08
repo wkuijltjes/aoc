@@ -124,7 +124,6 @@ def find_location_of(unknown_location: str, instructions: dict[str, Instruction]
     if start_instruction is None:
         raise ValueError(f"Start location could not be determined: {unknown_location}")
 
-    found_location: tuple[int, int] | None = None
     found_location = start_instruction.location(instructions)
 
     if report:
@@ -137,3 +136,7 @@ assert test_location == (10185, 13797), f"{SHOVEL} should be at (10185,13797), b
 
 full_instructions = create_instructions(input)
 find_location_of(SHOVEL, full_instructions)
+
+# ------------------------------------------------------
+
+find_location_of(X, full_instructions)
